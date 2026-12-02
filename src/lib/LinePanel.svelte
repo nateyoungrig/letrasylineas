@@ -13,9 +13,11 @@
     onGraded: (attempt: Attempt, isNew: boolean) => void;
     /** When given, the line can be edited here; called after a successful edit. */
     onEdited?: (text: string) => void;
+    /** When given, the arrow keys in an empty translation box move to the previous/next line. */
+    onMove?: (delta: number) => void;
   }
 
-  let { lineId, text, attempt, source, note, onGraded, onEdited }: Props = $props();
+  let { lineId, text, attempt, source, note, onGraded, onEdited, onMove }: Props = $props();
 
   let editingLine = $state(false);
   let lineDraft = $state("");
@@ -173,7 +175,13 @@
       bind:value={draft}
       rows="2"
       placeholder="Your English translation…"
-      onkeydown={(e) => onKey(e, submit)}
+      onkeydown={(e) => {
+        // The box is focused on arrival, so j/k type letters here; the arrows still move while it's empty.
+        if (onMove && !draft && !e.shiftKey && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
+          e.preventDefault();
+          onMove(e.key === "ArrowDown" ? 1 : -1);
+        } else onKey(e, submit);
+      }}
       disabled={busy}
     ></textarea>
     <div class="row">

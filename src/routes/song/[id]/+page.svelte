@@ -106,9 +106,11 @@
   function move(delta: number) {
     const i = originals.findIndex((l) => l.id === selectedId);
     const next = originals[Math.min(originals.length - 1, Math.max(0, i + delta))];
-    if (!next) return;
+    if (!next || next.id === selectedId) return;
     selectedId = next.id;
     reveal(next.id);
+    // Moving on to a line not yet attempted puts the cursor in its translation box, as Enter would.
+    if (delta > 0 && !next.latest) tick().then(() => panel?.focus());
   }
 
   function onKeydown(e: KeyboardEvent) {
@@ -154,7 +156,7 @@
       {#if editMessage}<p class="small">{editMessage}</p>{/if}
     </div>
     {#if !editing}
-      <p class="muted keys"><kbd>j</kbd>/<kbd>k</kbd> move · <kbd>Enter</kbd> translate · <kbd>Esc</kbd> leave box</p>
+      <p class="muted keys"><kbd>j</kbd>/<kbd>k</kbd> or <kbd>↑</kbd>/<kbd>↓</kbd> move · <kbd>Enter</kbd> translate · <kbd>Esc</kbd> leave box</p>
     {/if}
   </div>
 
@@ -222,6 +224,7 @@
           source="board"
           onGraded={onGraded}
           onEdited={() => reload()}
+          onMove={move}
         />
       </aside>
     {/if}
